@@ -180,8 +180,11 @@ info "Services are ready (PHP $php_version, $mysql_svc, opensearch)"
 
 # --- download Magento --------------------------------------------------------
 step "Downloading Magento $version into data/$folder (this takes a few minutes)..."
+# Magento 2.4.7/2.4.8 pins web-token/jwt-framework ^3.4, and every 3.4 release
+# has a security advisory. Allow advisories for this install only.
 "${DC[@]}" exec -T -u dev -w /var/www \
   -e COMPOSER_AUTH="$composer_auth" -e COMPOSER_MEMORY_LIMIT=-1 \
+  -e COMPOSER_POLICY_ADVISORIES_BLOCK=0 \
   "$php_svc" composer create-project --no-interaction \
   --repository-url=https://repo.magento.com/ \
   "magento/project-community-edition=$version" "$folder"
@@ -223,7 +226,9 @@ run_php php bin/magento config:set general/store_information/name "$store_name"
 
 if [[ $demo -eq 1 ]]; then
   step "Installing Magento sample data..."
-  run_php php bin/magento sampledata:deploy --no-interaction
+  "${DC[@]}" exec -T -u dev -w "/var/www/$folder" \
+    -e COMPOSER_POLICY_ADVISORIES_BLOCK=0 \
+    "$php_svc" php bin/magento sampledata:deploy --no-interaction
   run_php php bin/magento setup:upgrade --no-interaction
 fi
 
