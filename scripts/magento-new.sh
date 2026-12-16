@@ -164,6 +164,10 @@ run_php() {
 
 # --- services ----------------------------------------------------------------
 ensure_image "mastery-stack/php:$php_version" "$php_svc"
+if ! docker run --rm --entrypoint php "mastery-stack/php:$php_version" -m 2>/dev/null | grep -qx ftp; then
+  step "Rebuilding mastery-stack/php:$php_version with the PHP ftp extension..."
+  "${DC[@]}" build "$php_svc"
+fi
 ensure_image "mastery-stack/opensearch:${OS_VERSION:-2.19.0}" opensearch
 
 step "Starting nginx, $php_svc and $mysql_svc..."
