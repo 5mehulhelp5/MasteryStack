@@ -9,6 +9,15 @@
 
 The default applies when the PHP argument is omitted from `site add`. Existing sites keep the PHP version they were created with.
 
+## Install a new Magento 2 store in one command
+
+```bash
+./masterystack magento new 2.4.8 "My Shop"
+./masterystack magento new 2.4.8 "My Shop" demo   # with sample data
+```
+
+The command prompts for Magento Marketplace keys if they are not in `.env`. It creates the vhost, database, installs Magento, sets the store name and prints the admin login.
+
 ## Enable OpenSearch for Magento
 
 ```bash

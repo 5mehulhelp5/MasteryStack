@@ -187,6 +187,7 @@ Use `./masterystack` for day-to-day work; `./bin/mastery` exposes the lower-leve
 | `./masterystack validate` | Validate Docker, `.env`, ports, and Compose config |
 | `./masterystack php <8.2\|8.3\|8.4\|8.5>` | Set the default PHP version for new sites |
 | `./masterystack site add <domain> <type> [php] [folder]` | Create an Nginx vhost and `/etc/hosts` entry |
+| `./masterystack magento new <version> <store-name> [demo]` | Install a new Magento 2 store in one command |
 | `./masterystack site rm <domain>` | Remove a vhost and hosts entry |
 | `./masterystack search <opensearch\|elasticsearch\|all\|off>` | Manage search services |
 | `./masterystack optional <redis\|rabbitmq\|valkey\|mailhog\|node> <up\|down>` | Manage optional services |
@@ -250,7 +251,27 @@ MasteryStack ships the services Magento needs, but Magento's requirements change
 | 2.4.8 | 8.3, 8.4 | 8.4 | OpenSearch 2.19 | Default `OS_VERSION=2.19.0` matches the initial 2.4.8 line |
 | 2.4.9 | 8.5 | 8.4 | OpenSearch 3.x | Set `OS_VERSION` to a 3.x release and rebuild `opensearch` |
 
-Example install flags:
+### Install Magento 2 in one command
+
+```bash
+./masterystack magento new 2.4.8 "My Shop"        # no sample data
+./masterystack magento new 2.4.8 "My Shop" demo   # with sample data
+```
+
+The command asks for your Magento Marketplace keys on first use (create them at <https://composer.magento.com>) and can save them to `.env` as `MAGENTO_PUBLIC_KEY` / `MAGENTO_PRIVATE_KEY`.
+
+It then does all of this:
+
+- Picks PHP, MySQL and OpenSearch from the version table below.
+- Builds missing images and starts the needed services.
+- Downloads Magento with Composer into `data/<store-slug>`.
+- Creates the vhost `http://<store-slug>.test`, the `/etc/hosts` entry and the database.
+- Runs `setup:install`, sets the store name, installs sample data when `demo` is given, sets developer mode, reindexes and flushes the cache.
+- Prints the store URL, admin URL and admin login. The default admin login is `admin` / `Admin123!` / `admin@example.com`.
+
+Override defaults with env vars: `MAGENTO_ADMIN_USER`, `MAGENTO_ADMIN_PASSWORD`, `MAGENTO_ADMIN_EMAIL`, `MAGENTO_DOMAIN`, `MAGENTO_FOLDER`.
+
+Manual install flags (if you prefer to run `setup:install` yourself):
 
 ```bash
 # OpenSearch (Magento 2.4.8 default target)
