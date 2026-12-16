@@ -18,7 +18,7 @@ RUN printf 'defaults\nauth off\ntls off\naccount default\nhost mailpit\nport 102
 
 # Common extensions for Magento 2, Laravel, Symfony, WordPress
 RUN install-php-extensions \
-        bcmath calendar exif gd intl mysqli opcache pcntl pdo_mysql redis soap sockets sodium xsl zip \
+        bcmath calendar exif ftp gd intl mysqli opcache pcntl pdo_mysql redis soap sockets sodium xsl zip \
         xdebug
 
 # Run php-fpm workers as your host user, so files created in data/ stay yours

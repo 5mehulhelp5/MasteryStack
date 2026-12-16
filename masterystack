@@ -38,6 +38,7 @@ MasteryStack CLI
   ./masterystack db backup <mysql80|mysql84> <db> [out.sql.gz]
   ./masterystack db restore <mysql80|mysql84> <db> <file>
   ./masterystack site add <domain> <magento|laravel|symfony|wordpress|custom> [php] [folder]
+  ./masterystack magento new <version> <store-name> [demo]   install Magento 2 (one command)
   ./masterystack help                    show this help
 
 Advanced: ./bin/mastery <command>   (legacy simple workflow: ./bin/dev <command>)
@@ -173,6 +174,17 @@ cmd_site() {
   esac
 }
 
+cmd_magento() {
+  local sub=${1:-}
+  if [[ $sub == -h || $sub == --help || -z $sub ]]; then
+    ./scripts/magento-new.sh --help
+    return 0
+  fi
+  [[ $sub == new ]] || die "usage: ./masterystack magento new <version> <store-name> [demo]"
+  ensure_env
+  ./scripts/magento-new.sh "$@"
+}
+
 cmd=${1:-help}; shift || true
 case "$cmd" in
   install) cmd_install "$@" ;;
@@ -188,6 +200,7 @@ case "$cmd" in
   optional) cmd_optional "$@" ;;
   db) cmd_db "$@" ;;
   site) cmd_site "$@" ;;
+  magento) cmd_magento "$@" ;;
   help|-h|--help) usage ;;
   *) die "Unknown command: $cmd. Run ./masterystack help" ;;
 esac
