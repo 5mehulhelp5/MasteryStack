@@ -18,6 +18,8 @@ services:
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       OPENSEARCH_JAVA_OPTS: "-Xms${OS_JAVA_HEAP:-512m} -Xmx${OS_JAVA_HEAP:-512m}"
       bootstrap.memory_lock: "false"
+      # Do not block index creation when the host disk is nearly full.
+      cluster.routing.allocation.disk.threshold_enabled: "false"
     ulimits:
       nofile: { soft: 65535, hard: 65535 }
     ports:
